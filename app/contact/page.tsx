@@ -5,8 +5,7 @@ import { ContactForm } from '@/components/contact-form'
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description:
-    'Ask a question, report an outdated figure or ask about Alerts and Community plans. Based in Adelaide, replies within 3 days.',
+  description: 'Ask a question or report an outdated figure. Based in Adelaide, replies within 3 days.',
 }
 
 const DETAILS = [
@@ -70,7 +69,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 ))}
               </dl>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Volunteer-run. Replies within 3 days; Community plan within 1 business day.
+                Volunteer-run. Replies within 3 days.
               </p>
             </div>
           </aside>

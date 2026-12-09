@@ -5,16 +5,37 @@ import { ArrowLink, Container, PillLink, RowLink, Section, SourceLink } from '@/
 
 const TOOLS = [
   {
+    href: '/universities',
+    en: 'All Australian universities',
+    bn: 'সব অস্ট্রেলিয়ান বিশ্ববিদ্যালয়',
+    descEn: 'All 42 TEQSA-registered Australian universities with CRICOS codes, campus cities, and official portals.',
+    descBn: 'TEQSA-নিবন্ধিত সব ৪২টি অস্ট্রেলিয়ান বিশ্ববিদ্যালয় — CRICOS কোড, ক্যাম্পাস ও অফিশিয়াল লিংকসহ।',
+  },
+  {
+    href: '/cities',
+    en: 'University cities & regional guide',
+    bn: 'বিশ্ববিদ্যালয় শহর ও রিজিওনাল গাইড',
+    descEn: 'Every city with a university campus grouped by state, with Home Affairs regional categories.',
+    descBn: 'রাজ্য অনুযায়ী সব বিশ্ববিদ্যালয় শহর এবং Home Affairs রিজিওনাল ক্যাটাগরি।',
+  },
+  {
+    href: '/courses',
+    en: 'Courses & visa pathways',
+    bn: 'কোর্স ও ভিসা পথ',
+    descEn: 'Study fields mapped to ANZSCO codes, MLTSSL/STSOL/ROL/CSOL lists, eligible visas, and assessing authorities.',
+    descBn: 'ANZSCO কোড, MLTSSL/STSOL/ROL/CSOL তালিকা, সম্ভাব্য ভিসা ও অ্যাসেসিং অথরিটিসহ কোর্স গাইড।',
+  },
+  {
     href: '/services/universities',
-    en: 'University finder',
-    bn: 'বিশ্ববিদ্যালয় ফাইন্ডার',
+    en: 'Scholarship finder',
+    bn: 'স্কলারশিপ ফাইন্ডার',
     descEn: '12 universities with the scholarship each one actually publishes for Bangladesh and South Asia.',
     descBn: '১২টি বিশ্ববিদ্যালয় — বাংলাদেশ ও দক্ষিণ এশিয়ার জন্য প্রকাশিত আসল স্কলারশিপসহ।',
   },
   {
     href: '/services/visa',
-    en: 'Visa hub',
-    bn: 'ভিসা হাব',
+    en: 'Student visa hub (500)',
+    bn: 'স্টুডেন্ট ভিসা হাব (৫০০)',
     descEn: 'Subclass 500 money you must evidence, and the Level 3 document checklist.',
     descBn: 'সাবক্লাস ৫০০ — কত টাকা দেখাতে হবে এবং লেভেল ৩ ডকুমেন্ট চেকলিস্ট।',
   },
@@ -74,11 +95,11 @@ export default function HomePage() {
             />
           </p>
           <div className="flex flex-wrap items-center gap-6">
-            <PillLink href="/services/universities">
-              <T en="Find a university" bn="বিশ্ববিদ্যালয় খুঁজুন" />
+            <PillLink href="/universities">
+              <T en="Explore universities" bn="বিশ্ববিদ্যালয় খুঁজুন" />
             </PillLink>
-            <ArrowLink href="/services/costs">
-              <T en="Calculate my costs" bn="আমার খরচ হিসাব করুন" />
+            <ArrowLink href="/courses">
+              <T en="Courses & visa pathways" bn="কোর্স ও ভিসা পথ" />
             </ArrowLink>
           </div>
           <p className="eyebrow max-w-xl">
@@ -145,7 +166,7 @@ export default function HomePage() {
 
       <Section
         eyebrow={<T en="The guide" bn="গাইড" />}
-        title={<T en="Five tools, one decision" bn="পাঁচটি টুল, একটি সিদ্ধান্ত" />}
+        title={<T en="Everything you need to decide" bn="সঠিক সিদ্ধান্তের সব তথ্য" />}
       >
         <ul>
           {TOOLS.map((tool) => (
@@ -171,11 +192,11 @@ export default function HomePage() {
             />
           </p>
           <div className="flex flex-wrap gap-x-8">
+            <ArrowLink href="/references">
+              <T en="All official references" bn="সব অফিশিয়াল রেফারেন্স" />
+            </ArrowLink>
             <ArrowLink href="/about">
               <T en="How the guide works" bn="গাইডটি কীভাবে কাজ করে" />
-            </ArrowLink>
-            <ArrowLink href="/pricing">
-              <T en="Plans & alerts" bn="প্ল্যান ও অ্যালার্ট" />
             </ArrowLink>
             <ArrowLink href="/contact">
               <T en="Report a correction" bn="ভুল জানান" />

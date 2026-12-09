@@ -1,7 +1,28 @@
 import type { Metadata } from 'next'
 import { T } from '@/lib/i18n'
-import { CHECKLIST, LEVEL3_SOURCES, VISA_FUNDS } from '@/lib/data'
-import { ArrowLink, PageHeader, Section, SourceLink } from '@/components/ui'
+import { CHECKLIST, VISA_FUNDS } from '@/lib/data'
+import {
+  SOURCE_CRICOS_HOME,
+  SOURCE_HA_REGIONAL,
+  SOURCE_HA_SKILLED_LIST,
+  SOURCE_HA_VISA_485,
+  SOURCE_HA_VISA_500,
+  SOURCE_LIN_19_051,
+  getLatestDateAccessed,
+  type NonEmptySources,
+} from '@/lib/sources'
+import { ArrowLink, Container, PageHeader, Section } from '@/components/ui'
+import { InlineRef, SourceList } from '@/components/source-list'
+import { VisaNotice } from '@/components/visa-notice'
+
+const VISA_HUB_SOURCES: NonEmptySources = [
+  SOURCE_HA_VISA_500,
+  SOURCE_HA_VISA_485,
+  SOURCE_HA_REGIONAL,
+  SOURCE_HA_SKILLED_LIST,
+  SOURCE_LIN_19_051,
+  SOURCE_CRICOS_HOME,
+]
 
 export const metadata: Metadata = {
   title: 'Student visa hub — Subclass 500',
@@ -10,13 +31,38 @@ export const metadata: Metadata = {
 }
 
 export default function VisaPage() {
+  const lastChecked = getLatestDateAccessed(VISA_HUB_SOURCES)
+
   return (
     <>
       <PageHeader
         eyebrow={<T en="Services · Qualify" bn="সেবা · যোগ্যতা" />}
         title={<T en="Student visa hub — Subclass 500" bn="স্টুডেন্ট ভিসা হাব — সাবক্লাস ৫০০" />}
-        intro="The Genuine Student (GS) requirement replaced GTE in March 2024. You need to show why this course, why Australia, why this provider — and how it fits your past study or work and your future plans in Bangladesh or globally."
+        intro={
+          <T
+            en={
+              <>
+                The Genuine Student (GS) requirement replaced GTE in March 2024
+                <InlineRef index={1} label="Student visa Subclass 500" />. You need to show why this course, why
+                Australia, why this provider — and how it fits your past study or work and your future plans in
+                Bangladesh or globally.
+              </>
+            }
+            bn={
+              <>
+                মার্চ ২০২৪ থেকে GTE-এর পরিবর্তে Genuine Student (GS) নিয়ম চালু হয়েছে
+                <InlineRef index={1} label="Student visa Subclass 500" />। আপনাকে ব্যাখ্যা করতে হবে কেন এই কোর্স,
+                কেন অস্ট্রেলিয়া এবং কেন এই বিশ্ববিদ্যালয় — এবং এটি আপনার পড়াশোনা ও ভবিষ্যৎ পরিকল্পনার সাথে কীভাবে
+                সামঞ্জস্যপূর্ণ।
+              </>
+            }
+          />
+        }
       />
+
+      <Container className="pb-6">
+        <VisaNotice lastChecked={lastChecked} />
+      </Container>
 
       <Section
         eyebrow={<T en="Evidence" bn="প্রমাণ" />}
@@ -63,13 +109,23 @@ export default function VisaPage() {
             </li>
           ))}
         </ol>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <span className="text-muted-foreground">Why Level 3:</span>
-          {LEVEL3_SOURCES.map((source) => (
-            <SourceLink key={source.href} href={source.href}>
-              {source.label}
-            </SourceLink>
-          ))}
+        <p className="text-sm text-muted-foreground">
+          <T
+            en={
+              <>
+                Always confirm your exact required documents using the Department of Home Affairs Document Checklist
+                Tool on the Subclass 500 official page
+                <InlineRef index={1} label="Student visa Subclass 500" />.
+              </>
+            }
+            bn={
+              <>
+                আবেদনের আগে Home Affairs-এর সাবক্লাস ৫০০ অফিশিয়াল পেজে ডকুমেন্ট চেকলিস্ট টুল ব্যবহার করে আপনার নির্দিষ্ট
+                প্রয়োজনীয় কাগজপত্র নিশ্চিত করুন
+                <InlineRef index={1} label="Student visa Subclass 500" />।
+              </>
+            }
+          />
         </p>
       </Section>
 
@@ -82,17 +138,30 @@ export default function VisaPage() {
             </dd>
           </div>
           <div className="grid gap-1 border-b py-4 md:grid-cols-[10rem_1fr] md:gap-8">
-            <dt className="font-medium">Subclass 485</dt>
+            <dt className="font-medium">
+              Subclass 485
+              <InlineRef index={2} label="Temporary Graduate visa Subclass 485" />
+            </dt>
             <dd className="leading-relaxed text-muted-foreground">
-              Apply in Australia within 6 months of completion. The course must be CRICOS-registered and meet the
-              2-academic-year study rule for most streams.
+              Apply in Australia within 6 months of completion. The course must be CRICOS-registered
+              <InlineRef index={6} label="CRICOS" /> and meet the Australian study requirement. Post-Higher Education
+              Work stream does not need a listed occupation; Post-Vocational Education Work stream requires an MLTSSL
+              occupation and skills assessment
+              <InlineRef index={5} label="LIN 19/051" />.
             </dd>
           </div>
         </dl>
-        <ArrowLink href="/services/costs">
-          <T en="Work out your show-money" bn="দেখানোর টাকা হিসাব করুন" />
-        </ArrowLink>
+        <div className="flex flex-wrap gap-x-8">
+          <ArrowLink href="/courses">
+            <T en="Explore courses & skilled visa pathways" bn="কোর্স ও স্কিল্ড ভিসা পথ দেখুন" />
+          </ArrowLink>
+          <ArrowLink href="/services/costs">
+            <T en="Work out your show-money" bn="দেখানোর টাকা হিসাব করুন" />
+          </ArrowLink>
+        </div>
       </Section>
+
+      <SourceList sources={VISA_HUB_SOURCES} />
     </>
   )
 }

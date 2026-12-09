@@ -1,7 +1,15 @@
 export const MAIN_NAV = [
-  { href: '/about', en: 'About', bn: 'আমাদের কথা' },
+  { href: '/universities', en: 'Universities', bn: 'বিশ্ববিদ্যালয়' },
+  { href: '/cities', en: 'Cities', bn: 'শহর' },
+  { href: '/courses', en: 'Courses', bn: 'কোর্স' },
   { href: '/services', en: 'Services', bn: 'সেবাসমূহ' },
-  { href: '/pricing', en: 'Pricing', bn: 'মূল্য' },
+  { href: '/about', en: 'About', bn: 'আমাদের কথা' },
+  { href: '/contact', en: 'Contact', bn: 'যোগাযোগ' },
+]
+
+export const FOOTER_SITE_NAV = [
+  { href: '/about', en: 'About', bn: 'আমাদের কথা' },
+  { href: '/references', en: 'Official references', bn: 'অফিশিয়াল রেফারেন্স' },
   { href: '/contact', en: 'Contact', bn: 'যোগাযোগ' },
 ]
 

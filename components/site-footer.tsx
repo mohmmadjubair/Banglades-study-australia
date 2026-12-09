@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { T } from '@/lib/i18n'
-import { MAIN_NAV, SERVICE_NAV } from '@/lib/nav'
+import { FOOTER_SITE_NAV, SERVICE_NAV } from '@/lib/nav'
 import { SNAPSHOT_DATE } from '@/lib/data'
 
 export function SiteFooter() {
@@ -19,7 +19,7 @@ export function SiteFooter() {
           </div>
           <div className="flex gap-16 text-sm">
             <FooterColumn title={<T en="Guide" bn="গাইড" />} items={SERVICE_NAV.slice(1)} />
-            <FooterColumn title={<T en="Site" bn="সাইট" />} items={MAIN_NAV} />
+            <FooterColumn title={<T en="Site" bn="সাইট" />} items={FOOTER_SITE_NAV} />
           </div>
         </div>
         <p className="max-w-3xl border-t pt-8 text-xs leading-relaxed text-muted-foreground">
