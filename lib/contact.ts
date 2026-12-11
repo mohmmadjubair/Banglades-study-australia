@@ -1,8 +1,6 @@
 export const TOPICS = [
   { value: 'question', label: 'A question about studying' },
   { value: 'correction', label: 'Report an outdated figure' },
-  { value: 'alerts', label: 'Alerts plan' },
-  { value: 'community', label: 'Community plan / seminars' },
   { value: 'other', label: 'Something else' },
 ] as const
 

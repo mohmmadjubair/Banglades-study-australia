@@ -1,188 +1,378 @@
 import Image from 'next/image'
 import { T } from '@/lib/i18n'
-import { KEY_FIGURES, LEVEL3_SOURCES, SNAPSHOT_DATE } from '@/lib/data'
-import { ArrowLink, Container, PillLink, RowLink, Section, SourceLink } from '@/components/ui'
-
-const TOOLS = [
-  {
-    href: '/services/universities',
-    en: 'University finder',
-    bn: 'বিশ্ববিদ্যালয় ফাইন্ডার',
-    descEn: '12 universities with the scholarship each one actually publishes for Bangladesh and South Asia.',
-    descBn: '১২টি বিশ্ববিদ্যালয় — বাংলাদেশ ও দক্ষিণ এশিয়ার জন্য প্রকাশিত আসল স্কলারশিপসহ।',
-  },
-  {
-    href: '/services/visa',
-    en: 'Visa hub',
-    bn: 'ভিসা হাব',
-    descEn: 'Subclass 500 money you must evidence, and the Level 3 document checklist.',
-    descBn: 'সাবক্লাস ৫০০ — কত টাকা দেখাতে হবে এবং লেভেল ৩ ডকুমেন্ট চেকলিস্ট।',
-  },
-  {
-    href: '/services/costs',
-    en: 'Cost calculator',
-    bn: 'খরচ ক্যালকুলেটর',
-    descEn: 'Tuition after scholarship, yearly spend and visa show-money in AUD and Taka.',
-    descBn: 'স্কলারশিপের পর টিউশন, বছরের খরচ ও ভিসার জন্য দেখানো টাকা — AUD ও টাকায়।',
-  },
-  {
-    href: '/services/timeline',
-    en: '12-month timeline',
-    bn: '১২ মাসের সময়সূচি',
-    descEn: 'From shortlisting and IELTS to lodging your visa and settling in.',
-    descBn: 'শর্টলিস্ট ও IELTS থেকে ভিসা জমা ও পৌঁছানো পর্যন্ত।',
-  },
-  {
-    href: '/services/updates',
-    en: 'Rule changes',
-    bn: 'নিয়মের পরিবর্তন',
-    descEn: 'What changed, when, and the source for each change.',
-    descBn: 'কী বদলেছে, কবে, এবং প্রতিটির সূত্র।',
-  },
-]
+import { KEY_FIGURES, SNAPSHOT_DATE } from '@/lib/data'
+import { ALL_UNIVERSITIES } from '@/lib/universities'
+import { ALL_CITIES } from '@/lib/cities'
+import { ALL_COURSES, PRIORITY_INFO } from '@/lib/courses'
+import { ALL_OCCUPATIONS } from '@/lib/occupations'
+import { ALL_ASSESSING_AUTHORITIES } from '@/lib/assessing-authorities'
+import { SOURCE_HA_VISA_500 } from '@/lib/sources'
+import { Hero } from '@/components/hero'
+import { BandSection } from '@/components/section'
+import { Card, CardLink } from '@/components/card'
+import { ChevronLink } from '@/components/button'
+import { SourceLink } from '@/components/ui'
 
 export default function HomePage() {
+  const regionalCampusUnis = ALL_UNIVERSITIES.filter(
+    (u) => u.regionalStatus === 'Regional' || u.regionalStatus === 'Both',
+  ).length
+
   return (
     <>
-      <Container className="pt-16 pb-16 md:pt-24 md:pb-24">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col gap-8">
-          <p className="eyebrow">
-            <T
-              en={`Free guide · Web only · Snapshot checked ${SNAPSHOT_DATE}`}
-              bn="বিনামূল্যে গাইড · শুধু ওয়েব · ৮ ডিসেম্বর ২০২৬ যাচাই করা"
-            />
-          </p>
-          <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-            <T
-              en={
-                <>
-                  From Bangladesh to Australia, <span className="text-muted-foreground">without the guesswork.</span>
-                </>
-              }
-              bn={
-                <>
-                  বাংলাদেশ থেকে অস্ট্রেলিয়া, <span className="text-muted-foreground">অনুমান ছাড়াই।</span>
-                </>
-              }
-            />
-          </h1>
-          <p className="max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            <T
-              en="Choose a university, see the real scholarship Bangladeshi students actually get, work out the money you must show for your visa, and follow the rules as they change — with a source link on every key claim so you can verify it yourself."
-              bn="বিশ্ববিদ্যালয় বেছে নিন, বাংলাদেশি শিক্ষার্থীরা আসলে যে স্কলারশিপ পায় তা দেখুন, ভিসার জন্য কত টাকা দেখাতে হবে হিসাব করুন, এবং নিয়ম বদলালে আপডেট পান — সবই অফিসিয়াল সূত্রের লিংকসহ।"
-            />
-          </p>
-          <div className="flex flex-wrap items-center gap-6">
-            <PillLink href="/services/universities">
-              <T en="Find a university" bn="বিশ্ববিদ্যালয় খুঁজুন" />
-            </PillLink>
-            <ArrowLink href="/services/costs">
-              <T en="Calculate my costs" bn="আমার খরচ হিসাব করুন" />
-            </ArrowLink>
-          </div>
-          <p className="eyebrow max-w-xl">
-            <T
-              en="Not a migration agent. Always confirm on Home Affairs and the university's own page before you pay or lodge."
-              bn="আমরা মাইগ্রেশন এজেন্ট নই। টাকা দেওয়া বা আবেদন করার আগে Home Affairs ও বিশ্ববিদ্যালয়ের নিজস্ব পেজে নিশ্চিত হোন।"
-            />
-          </p>
-        </div>
-        <Image
-          src="/images/hero.webp"
-          alt="Illustration of a Bangladeshi student walking toward an Australian university campus, with the Sydney Opera House and a Melbourne tram"
-          width={1920}
-          height={1280}
-          priority
-          sizes="(min-width: 1024px) 45vw, 100vw"
-          className="h-auto w-full rounded-lg border"
-        />
-        </div>
-      </Container>
+      <Hero
+        eyebrow={
+          <T
+            en={`Free public guide · Verified ${SNAPSHOT_DATE}`}
+            bn="বিনামূল্যের পাবলিক গাইড · যাচাইকৃত ডিসেম্বর ২০২৬"
+          />
+        }
+        title={
+          <T
+            en="Your future in Australia starts here."
+            bn="অস্ট্রেলিয়ায় আপনার ভবিষ্যৎ শুরু হোক এখান থেকেই।"
+          />
+        }
+        subtitle={
+          <T
+            en="Every Australian university, regional city, scholarship, and verified visa pathway — in one calm, source-backed guide built for Bangladeshi students."
+            bn="অস্ট্রেলিয়ার সব বিশ্ববিদ্যালয়, রিজিওনাল শহর, স্কলারশিপ এবং যাচাইকৃত ভিসা পথ — বাংলাদেশি শিক্ষার্থীদের জন্য একটি নির্ভরযোগ্য, সূত্রসহ গাইডে।"
+          />
+        }
+        primaryCta={{
+          href: '/universities',
+          label: <T en="Explore universities" bn="বিশ্ববিদ্যালয় খুঁজুন" />,
+        }}
+        secondaryCta={{
+          href: '/courses',
+          label: <T en="Find courses" bn="কোর্স দেখুন" />,
+        }}
+        footnote={
+          <T
+            en="General information only — not a migration agent. Always confirm on immi.homeaffairs.gov.au and the university’s official site before paying or lodging."
+            bn="এটি সাধারণ তথ্য, মাইগ্রেশন এজেন্ট নয়। টাকা দেওয়া বা আবেদন করার আগে immi.homeaffairs.gov.au ও বিশ্ববিদ্যালয়ের অফিশিয়াল সাইটে নিশ্চিত হোন।"
+          />
+        }
+        imageSrc="/images/hero.webp"
+        imageAlt="Illustration of a Bangladeshi student walking toward an Australian university campus with the Sydney Opera House and a Melbourne tram"
+      />
 
-      <Container>
-        <dl className="grid grid-cols-1 border-t sm:grid-cols-2 lg:grid-cols-4">
+      {/* Band 2: Key Figures & Level 3 Notice */}
+      <BandSection
+        tone="tinted"
+        eyebrow={<T en="At a glance" bn="এক নজরে" />}
+        title={<T en="The numbers that shape your plan." bn="যে সংখ্যাগুলো আপনার পরিকল্পনা ঠিক করে।" />}
+        subtitle={
+          <T
+            en="Four baseline rules every Bangladeshi student should know before shortlisting a university or booking IELTS."
+            bn="বিশ্ববিদ্যালয় বাছাই বা IELTS বুক করার আগে প্রতিটি বাংলাদেশি শিক্ষার্থীর জানা দরকার এমন চারটি মূল নিয়ম।"
+          />
+        }
+      >
+        <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {KEY_FIGURES.map((figure) => (
-            <div key={figure.value} className="flex flex-col gap-2 border-b py-6 sm:pr-6 lg:border-b-0">
-              <dt className="order-2 text-pretty text-sm leading-relaxed text-muted-foreground">
+            <Card key={figure.value} className="flex flex-col justify-between gap-4">
+              <dd className="text-3xl font-semibold tabular-nums tracking-[-0.025em] text-foreground md:text-4xl">
+                {figure.value}
+              </dd>
+              <dt className="text-sm leading-relaxed text-muted-foreground">
                 <T en={figure.en} bn={figure.bn} />
               </dt>
-              <dd className="order-1 text-2xl font-semibold tabular-nums tracking-tight">{figure.value}</dd>
-            </div>
+            </Card>
           ))}
         </dl>
-      </Container>
 
-      <Section
-        eyebrow={<T en="Notice · 8 Jan 2026" bn="নোটিশ · ৮ জানুয়ারি ২০২৬" />}
-        title={<T en="Bangladesh moved from Level 1 to Level 3" bn="বাংলাদেশ লেভেল ১ থেকে লেভেল ৩-এ" />}
-      >
-        <div className="flex max-w-2xl flex-col gap-4 leading-relaxed">
-          <p>
-            Home Affairs moved Bangladesh (with India, Nepal &amp; Bhutan) directly to Evidence Level 3 — the highest
-            scrutiny tier — in an out-of-cycle update. That does not mean visas are refused: Bangladesh had a ~92–95%
-            grant rate in late 2025.
-          </p>
-          <p className="text-muted-foreground">
-            Expect to provide complete, manually verified bank evidence, English test results and genuine-study
-            documents even with a strong university, and allow 3–8 weeks processing. Run the Home Affairs Document
-            Checklist Tool for your exact university and course before lodging.
-          </p>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {LEVEL3_SOURCES.map((source) => (
-              <SourceLink key={source.href} href={source.href}>
-                {source.label}
-              </SourceLink>
-            ))}
-          </p>
-          <div>
-            <ArrowLink href="/services/visa">
-              <T en="What to prepare for Level 3" bn="লেভেল ৩-এর জন্য কী প্রস্তুত করবেন" />
-            </ArrowLink>
+        <Card className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-10">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <span className="size-2 rounded-full bg-highlight" aria-hidden="true" />
+              <T en="Evidence Level 3 · Updated 8 Jan 2026" bn="এভিডেন্স লেভেল ৩ · ৮ জানুয়ারি ২০২৬" />
+            </p>
+            <h3 className="text-xl font-semibold tracking-tight text-foreground">
+              <T
+                en="Bangladesh moved from Level 1 to Level 3."
+                bn="বাংলাদেশ লেভেল ১ থেকে লেভেল ৩-এ এসেছে।"
+              />
+            </h3>
+            <p className="text-[15px] leading-relaxed text-muted-foreground">
+              <T
+                en="Expect complete financial and English evidence, manual bank checks, and 3–8 weeks visa processing. Always run the official Home Affairs Document Checklist Tool before lodging."
+                bn="পূর্ণ আর্থিক ও ইংরেজি প্রমাণ, ব্যাংক যাচাই এবং ৩–৮ সপ্তাহ ভিসা প্রসেসিং সময়ের জন্য প্রস্তুত থাকুন। জমা দেওয়ার আগে Home Affairs ডকুমেন্ট চেকলিস্ট টুল যাচাই করুন।"
+              />{' '}
+              <SourceLink href={SOURCE_HA_VISA_500.url}>Home Affairs Subclass 500</SourceLink>
+            </p>
           </div>
-        </div>
-      </Section>
-
-      <Section
-        eyebrow={<T en="The guide" bn="গাইড" />}
-        title={<T en="Five tools, one decision" bn="পাঁচটি টুল, একটি সিদ্ধান্ত" />}
-      >
-        <ul>
-          {TOOLS.map((tool) => (
-            <RowLink
-              key={tool.href}
-              href={tool.href}
-              title={<T en={tool.en} bn={tool.bn} />}
-              description={<T en={tool.descEn} bn={tool.descBn} />}
-            />
-          ))}
-        </ul>
-      </Section>
-
-      <Section
-        eyebrow={<T en="Why trust it" bn="কেন বিশ্বাস করবেন" />}
-        title={<T en="Free, sourced, community-checked" bn="বিনামূল্যে, সূত্রসহ, কমিউনিটি-যাচাইকৃত" />}
-      >
-        <div className="flex flex-col gap-6">
-          <p className="max-w-2xl text-pretty leading-relaxed text-muted-foreground">
-            <T
-              en="No paywall, no agent commissions hidden in recommendations, and an official link beside every figure. Every update is reviewed by a person before it goes live."
-              bn="কোনো পেওয়াল নেই, সুপারিশে লুকানো এজেন্ট কমিশন নেই, প্রতিটি তথ্যের পাশে অফিসিয়াল লিংক। প্রতিটি আপডেট প্রকাশের আগে একজন মানুষ যাচাই করেন।"
-            />
-          </p>
-          <div className="flex flex-wrap gap-x-8">
-            <ArrowLink href="/about">
-              <T en="How the guide works" bn="গাইডটি কীভাবে কাজ করে" />
-            </ArrowLink>
-            <ArrowLink href="/pricing">
-              <T en="Plans & alerts" bn="প্ল্যান ও অ্যালার্ট" />
-            </ArrowLink>
-            <ArrowLink href="/contact">
-              <T en="Report a correction" bn="ভুল জানান" />
-            </ArrowLink>
+          <div className="shrink-0">
+            <ChevronLink href="/services/visa">
+              <T en="What to prepare" bn="কী প্রস্তুত করবেন" />
+            </ChevronLink>
           </div>
+        </Card>
+      </BandSection>
+
+      {/* Band 3: Universities */}
+      <BandSection
+        tone="white"
+        eyebrow={<T en="Universities" bn="বিশ্ববিদ্যালয়" />}
+        title={
+          <T
+            en={`All ${ALL_UNIVERSITIES.length} Australian universities.`}
+            bn={`অস্ট্রেলিয়ার সব ${ALL_UNIVERSITIES.length}টি বিশ্ববিদ্যালয়।`}
+          />
+        }
+        subtitle={
+          <T
+            en="Every active TEQSA-registered university with verified CRICOS provider codes, campus cities, and regional status."
+            bn="TEQSA-নিবন্ধিত প্রতিটি সক্রিয় বিশ্ববিদ্যালয় — যাচাইকৃত CRICOS কোড, ক্যাম্পাস শহর ও রিজিওনাল স্ট্যাটাসসহ।"
+          />
+        }
+      >
+        <div className="mb-10 flex justify-center">
+          <ChevronLink href="/universities">
+            <T en="Learn more" bn="সব বিশ্ববিদ্যালয় দেখুন" />
+          </ChevronLink>
         </div>
-      </Section>
+
+        <div className="overflow-hidden rounded-[24px] border border-border-subtle shadow-[var(--shadow-card)]">
+          <Image
+            src="/images/universities-campus.jpg"
+            alt="Sunlit Australian university courtyard with sandstone heritage architecture, glass buildings, and eucalyptus trees"
+            width={1408}
+            height={768}
+            sizes="(min-width: 1100px) 1036px, 100vw"
+            className="h-auto w-full object-cover"
+          />
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <Card>
+            <p className="text-3xl font-semibold tabular-nums tracking-tight">{ALL_UNIVERSITIES.length}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <T
+                en="Active CRICOS-registered universities verified from TEQSA."
+                bn="TEQSA থেকে যাচাইকৃত সক্রিয় CRICOS-নিবন্ধিত বিশ্ববিদ্যালয়।"
+              />
+            </p>
+          </Card>
+          <Card>
+            <p className="text-3xl font-semibold tabular-nums tracking-tight">{regionalCampusUnis}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <T
+                en="Universities offering at least one regional campus location."
+                bn="কমপক্ষে একটি রিজিওনাল ক্যাম্পাস আছে এমন বিশ্ববিদ্যালয়।"
+              />
+            </p>
+          </Card>
+          <Card>
+            <p className="text-3xl font-semibold tabular-nums tracking-tight">100%</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <T
+                en="Direct links to official .edu.au portals and CRICOS records."
+                bn="প্রতিটিতে অফিশিয়াল .edu.au পোর্টাল ও CRICOS রেজিস্টারের সরাসরি লিংক।"
+              />
+            </p>
+          </Card>
+        </div>
+      </BandSection>
+
+      {/* Band 4: Cities */}
+      <BandSection
+        tone="tinted"
+        eyebrow={<T en="Cities & Regional Areas" bn="শহর ও রিজিওনাল এলাকা" />}
+        title={
+          <T
+            en={`${ALL_CITIES.length} student cities. Every regional category.`}
+            bn={`${ALL_CITIES.length}টি বিশ্ববিদ্যালয় শহর। প্রতিটি রিজিওনাল ক্যাটাগরি।`}
+          />
+        }
+        subtitle={
+          <T
+            en="Compare metropolitan hubs and designated regional areas across all eight Australian states and territories."
+            bn="অস্ট্রেলিয়ার সব ৮টি রাজ্য ও টেরিটরির মেট্রোপলিটন ও রিজিওনাল শহরগুলোর তুলনা করুন।"
+          />
+        }
+      >
+        <div className="mb-10 flex justify-center">
+          <ChevronLink href="/cities">
+            <T en="Learn more" bn="সব শহর দেখুন" />
+          </ChevronLink>
+        </div>
+
+        <div className="overflow-hidden rounded-[24px] border border-border-subtle shadow-[var(--shadow-card)]">
+          <Image
+            src="/images/australia-cities.jpg"
+            alt="Sunlit Australian coastal harbour city skyline with waterfront green parkland"
+            width={1408}
+            height={768}
+            sizes="(min-width: 1100px) 1036px, 100vw"
+            className="h-auto w-full object-cover"
+          />
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <CardLink href="/cities/sydney">
+            <span className="eyebrow">Category 1</span>
+            <h3 className="mt-2 text-xl font-semibold tracking-tight">
+              <T en="Major Cities" bn="মেজর সিটি" />
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <T
+                en="Sydney, Melbourne, and Brisbane — largest job markets and Bangladeshi communities."
+                bn="সিডনি, মেলবোর্ন ও ব্রিসবেন — বৃহত্তম চাকরির বাজার ও বাংলাদেশি কমিউনিটি।"
+              />
+            </p>
+          </CardLink>
+
+          <CardLink href="/cities/adelaide">
+            <span className="eyebrow text-accent">Category 2</span>
+            <h3 className="mt-2 text-xl font-semibold tracking-tight">
+              <T en="Cities & Major Regional" bn="প্রধান রিজিওনাল শহর" />
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <T
+                en="Adelaide, Perth, Canberra, Hobart, Gold Coast, Geelong, Newcastle & Wollongong."
+                bn="অ্যাডিলেড, পার্থ, ক্যানবেরা, হোবার্ট, গোল্ড কোস্ট, জিলং, নিউক্যাসল ও উলংগং।"
+              />
+            </p>
+          </CardLink>
+
+          <CardLink href="/cities/darwin">
+            <span className="eyebrow text-accent">Category 3</span>
+            <h3 className="mt-2 text-xl font-semibold tracking-tight">
+              <T en="Regional Centres" bn="রিজিওনাল সেন্টার" />
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <T
+                en="Darwin, Ballarat, Bendigo, Townsville, Cairns, Toowoomba, Launceston & more."
+                bn="ডারউইন, ব্যালারাট, বেন্ডিগো, টাউন্সভিল, কেয়ার্নস, টুউম্বা ও লনসেস্টন।"
+              />
+            </p>
+          </CardLink>
+        </div>
+      </BandSection>
+
+      {/* Band 5: Courses & Visa Pathways */}
+      <BandSection
+        tone="white"
+        eyebrow={<T en="Occupations & CRICOS Courses" bn="পেশা ও CRICOS কোর্স" />}
+        title={<T en="Study with a clear pathway." bn="স্পষ্ট লক্ষ্য নিয়ে পড়াশোনা করুন।" />}
+        subtitle={
+          <T
+            en={`All ${ALL_OCCUPATIONS.length} Australian skilled occupations across ${ALL_ASSESSING_AUTHORITIES.length} assessing authorities, linked to ${ALL_COURSES.length.toLocaleString()} active CRICOS university courses.`}
+            bn={`${ALL_ASSESSING_AUTHORITIES.length}টি অ্যাসেসিং অথরিটির অধীনে অস্ট্রেলিয়ার সব ${ALL_OCCUPATIONS.length}টি দক্ষ পেশা এবং ${ALL_COURSES.length}টি সক্রিয় CRICOS বিশ্ববিদ্যালয় কোর্স।`}
+          />
+        }
+      >
+        <div className="mb-10 flex flex-wrap justify-center gap-6">
+          <ChevronLink href="/occupations">
+            <T en={`Browse all ${ALL_OCCUPATIONS.length} occupations`} bn={`সব ${ALL_OCCUPATIONS.length}টি পেশা দেখুন`} />
+          </ChevronLink>
+          <ChevronLink href="/courses">
+            <T en={`Search ${ALL_COURSES.length.toLocaleString()} CRICOS courses`} bn={`${ALL_COURSES.length}টি CRICOS কোর্স খুঁজুন`} />
+          </ChevronLink>
+        </div>
+
+        <div className="overflow-hidden rounded-[24px] border border-border-subtle shadow-[var(--shadow-card)]">
+          <Image
+            src="/images/study-pathways.jpg"
+            alt="Minimalist sunlit Australian university library study desk overlooking green eucalyptus trees"
+            width={1408}
+            height={768}
+            sizes="(min-width: 1100px) 1036px, 100vw"
+            className="h-auto w-full object-cover"
+          />
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {(['High', 'Medium', 'Low'] as const).map((tier) => {
+            const info = PRIORITY_INFO[tier]
+            return (
+              <Card key={tier} className="flex flex-col gap-3">
+                <span className={`inline-flex w-fit rounded-full border px-3 py-1 text-xs font-medium ${info.badgeClass}`}>
+                  <T en={info.labelEn} bn={info.labelBn} />
+                </span>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <T en={info.reasonEn} bn={info.reasonBn} />
+                </p>
+              </Card>
+            )
+          })}
+        </div>
+      </BandSection>
+
+      {/* Band 6: Scholarships, Costs & Trust */}
+      <BandSection
+        tone="tinted"
+        eyebrow={<T en="Scholarships & Planning" bn="স্কলারশিপ ও পরিকল্পনা" />}
+        title={<T en="Real scholarships. Real numbers." bn="আসল স্কলারশিপ। আসল হিসাব।" />}
+        subtitle={
+          <T
+            en="Compare published South Asian tuition discounts, estimate total funds in AUD and Taka, and map out your 12-month timeline."
+            bn="দক্ষিণ এশীয় টিউশন স্কলারশিপ তুলনা করুন, AUD ও টাকায় মোট খরচ হিসাব করুন এবং ১২ মাসের পরিকল্পনা সাজান।"
+          />
+        }
+      >
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Card className="flex flex-col justify-between gap-6">
+            <div className="flex flex-col gap-3">
+              <p className="eyebrow">
+                <T en="Scholarships" bn="স্কলারশিপ" />
+              </p>
+              <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">
+                <T en="20–25% automatic discounts for Bangladesh." bn="বাংলাদেশের জন্য ২০–২৫% স্বয়ংক্রিয় ছাড়।" />
+              </h3>
+              <p className="text-[15px] leading-relaxed text-muted-foreground">
+                <T
+                  en="See what 12 popular Australian universities actually publish for Bangladeshi and South Asian applicants — without agent hype."
+                  bn="এজেন্টের অতিরঞ্জন ছাড়াই ১২টি জনপ্রিয় অস্ট্রেলিয়ান বিশ্ববিদ্যালয়ের প্রকাশিত স্কলারশিপ দেখুন।"
+                />
+              </p>
+            </div>
+            <div>
+              <ChevronLink href="/services/universities">
+                <T en="Learn more" bn="স্কলারশিপ দেখুন" />
+              </ChevronLink>
+            </div>
+          </Card>
+
+          <Card className="flex flex-col justify-between gap-6">
+            <div className="flex flex-col gap-3">
+              <p className="eyebrow">
+                <T en="Budget & Timeline" bn="বাজেট ও সময়সূচি" />
+              </p>
+              <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">
+                <T en="Know every dollar and Taka upfront." bn="প্রতিটি ডলার ও টাকার হিসাব আগে থেকেই জানুন।" />
+              </h3>
+              <p className="text-[15px] leading-relaxed text-muted-foreground">
+                <T
+                  en="Calculate tuition after scholarship, living costs by city, and Subclass 500 show-money, then follow our month-by-month checklist."
+                  bn="স্কলারশিপের পর টিউশন, শহরভিত্তিক জীবনযাত্রার খরচ ও ভিসার দেখানো টাকা হিসাব করুন এবং ১২ মাসের চেকলিস্ট অনুসরণ করুন।"
+                />
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-6">
+              <ChevronLink href="/services/costs">
+                <T en="Calculate costs" bn="খরচ হিসাব করুন" />
+              </ChevronLink>
+              <ChevronLink href="/services/timeline">
+                <T en="12-month timeline" bn="১২ মাসের সময়সূচি" />
+              </ChevronLink>
+            </div>
+          </Card>
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center">
+          <ChevronLink href="/references">
+            <T en="All official references" bn="সব অফিশিয়াল রেফারেন্স" />
+          </ChevronLink>
+          <ChevronLink href="/about">
+            <T en="How this guide works" bn="গাইডটি কীভাবে কাজ করে" />
+          </ChevronLink>
+          <ChevronLink href="/contact">
+            <T en="Report a correction" bn="ভুল জানান" />
+          </ChevronLink>
+        </div>
+      </BandSection>
     </>
   )
 }
