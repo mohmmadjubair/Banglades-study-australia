@@ -1,6 +1,7 @@
 export const MAIN_NAV = [
   { href: '/universities', en: 'Universities', bn: 'বিশ্ববিদ্যালয়' },
   { href: '/cities', en: 'Cities', bn: 'শহর' },
+  { href: '/occupations', en: 'Occupations', bn: 'পেশা' },
   { href: '/courses', en: 'Courses', bn: 'কোর্স' },
   { href: '/services', en: 'Services', bn: 'সেবাসমূহ' },
   { href: '/about', en: 'About', bn: 'আমাদের কথা' },

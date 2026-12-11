@@ -1,161 +1,182 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
 import { T } from '@/lib/i18n'
-import { ALL_COURSES, COURSE_DIRECTORY_SOURCES } from '@/lib/courses'
+import { ALL_CITIES } from '@/lib/cities'
+import {
+  ALL_COURSES,
+  COURSE_DIRECTORY_SOURCES,
+  getCourseLinkedOccupations,
+} from '@/lib/courses'
+import { ALL_STUDY_FIELDS } from '@/lib/fields'
+import { ALL_OCCUPATIONS } from '@/lib/occupations'
 import { getLatestDateAccessed } from '@/lib/sources'
-import { Container, PageHeader, Section } from '@/components/ui'
+import { ALL_UNIVERSITIES } from '@/lib/universities'
+import { Container, PageHeader } from '@/components/ui'
+import { BandSection } from '@/components/section'
 import { InlineRef, SourceList } from '@/components/source-list'
-import { VisaNotice } from '@/components/visa-notice'
-import { CourseDirectory } from '@/components/course-directory'
+import { CourseOccupationDisclaimer } from '@/components/visa-notice'
+import {
+  CourseDirectory,
+  type CourseCardItem,
+  type CourseFilterState,
+} from '@/components/course-directory'
 
 export const metadata: Metadata = {
-  title: 'Courses & Skilled Migration Pathways',
+  title: 'CRICOS University Courses & Skilled Migration Pathways',
   description:
-    'Australian study fields mapped to ANZSCO occupations, MLTSSL/STSOL/ROL/CSOL skilled lists, eligible visa subclasses (189, 190, 491, 485, 482, 186, 494), legislative instruments, and assessing authorities.',
+    'Search thousands of active CRICOS-registered Australian university courses across all 42 universities, linked to ANZSCO skilled occupations, official accreditation lists, and visa pathways.',
 }
 
-const VISA_MAPPING_ROWS = [
-  {
-    subclass: 'Subclass 189',
-    lists: 'MLTSSL only',
-    instrument: 'LIN 19/051',
-    refIndex: 3,
-    noteEn: 'Skilled Independent (permanent, points-tested — no state or employer sponsorship)',
-    noteBn: 'স্কিল্ড ইনডিপেনডেন্ট (স্থায়ী, পয়েন্ট-ভিত্তিক — কোনো স্টেট বা এমপ্লয়ার স্পনসর লাগে না)',
-  },
-  {
-    subclass: 'Subclass 190',
-    lists: 'MLTSSL or STSOL',
-    instrument: 'LIN 19/051',
-    refIndex: 3,
-    noteEn: 'Skilled Nominated (permanent — requires state or territory nomination)',
-    noteBn: 'স্কিল্ড নমিনেটেড (স্থায়ী — রাজ্য বা টেরিটরির নমিনেশন প্রয়োজন)',
-  },
-  {
-    subclass: 'Subclass 491',
-    lists: 'MLTSSL, STSOL or ROL',
-    instrument: 'LIN 19/051',
-    refIndex: 3,
-    noteEn: 'Skilled Work Regional — MLTSSL/STSOL/ROL with state nomination; MLTSSL only if family sponsored',
-    noteBn: 'স্কিল্ড ওয়ার্ক রিজিওনাল — স্টেট নমিনেশনে MLTSSL/STSOL/ROL; পরিবার-স্পনসর্ড হলে শুধু MLTSSL',
-  },
-  {
-    subclass: 'Subclass 485',
-    lists: 'No list (Higher Ed) / MLTSSL (Vocational)',
-    instrument: 'LIN 19/051',
-    refIndex: 3,
-    noteEn: 'Post-Higher Education Work stream needs no listed occupation; Post-Vocational Education Work stream requires MLTSSL + skills assessment',
-    noteBn: 'পোস্ট-হায়ার এডুকেশন স্ট্রিমে তালিকা লাগে না; পোস্ট-ভোকেশনাল স্ট্রিমে MLTSSL ও স্কিলস অ্যাসেসমেন্ট প্রয়োজন',
-  },
-  {
-    subclass: 'Subclass 482 (Core Skills)',
-    lists: 'CSOL',
-    instrument: 'LIN 24/089',
-    refIndex: 4,
-    noteEn: 'Skills in Demand Core Skills stream — employer-sponsored temporary visa',
-    noteBn: 'স্কিলস ইন ডিমান্ড কোর স্কিলস স্ট্রিম — এমপ্লয়ার-স্পনসর্ড অস্থায়ী ভিসা',
-  },
-  {
-    subclass: 'Subclass 186 (Direct Entry)',
-    lists: 'CSOL',
-    instrument: 'LIN 24/093',
-    refIndex: 5,
-    noteEn: 'Employer Nomination Scheme Direct Entry — employer-sponsored permanent visa',
-    noteBn: 'এমপ্লয়ার নমিনেশন স্কিম ডাইরেক্ট এন্ট্রি — এমপ্লয়ার-স্পনসর্ড স্থায়ী ভিসা',
-  },
-  {
-    subclass: 'Subclass 494',
-    lists: 'MLTSSL or ROL',
-    instrument: 'LIN 19/219',
-    refIndex: 6,
-    noteEn: 'Skilled Employer Sponsored Regional (Provisional) — regional employer sponsorship',
-    noteBn: 'স্কিল্ড এমপ্লয়ার স্পনসর্ড রিজিওনাল — রিজিওনাল এমপ্লয়ার স্পনসরশিপ',
-  },
-]
+const PAGE_SIZE = 24
 
-export default function CoursesPage() {
+function singleParam(val: string | string[] | undefined): string {
+  return typeof val === 'string' ? val : Array.isArray(val) ? (val[0] ?? '') : ''
+}
+
+export default async function CoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const sp = await searchParams
+  const filters: CourseFilterState = {
+    q: singleParam(sp.q),
+    field: singleParam(sp.field),
+    level: singleParam(sp.level),
+    university: singleParam(sp.university),
+    city: singleParam(sp.city),
+    priority: singleParam(sp.priority),
+    accreditation: singleParam(sp.accreditation),
+    page: Math.max(1, Number.parseInt(singleParam(sp.page) || '1', 10) || 1),
+  }
+
+  const qLower = filters.q.trim().toLowerCase()
+
+  const filtered = ALL_COURSES.filter((c) => {
+    if (filters.field && c.field !== filters.field) return false
+    if (filters.level && c.level !== filters.level) return false
+    if (filters.university && c.universitySlug !== filters.university) return false
+    if (filters.city && !c.campuses.some((camp) => camp.citySlug === filters.city)) return false
+    if (filters.priority && c.priority !== filters.priority) return false
+    if (filters.accreditation === 'accredited' && !c.accreditation) return false
+    if (qLower) {
+      const occs = getCourseLinkedOccupations(c)
+      const occText = occs.map((o) => `${o.occupation.code} ${o.occupation.title}`).join(' ')
+      const hay = `${c.name} ${c.cricosCode} ${c.universityName} ${c.level} ${occText}`.toLowerCase()
+      if (!hay.includes(qLower)) return false
+    }
+    return true
+  })
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(filters.page, totalPages)
+  const pageSlice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  const cardItems: CourseCardItem[] = pageSlice.map((c) => {
+    const linked = getCourseLinkedOccupations(c)
+    return {
+      slug: c.slug,
+      cricosCode: c.cricosCode,
+      name: c.name,
+      level: c.level,
+      universitySlug: c.universitySlug,
+      universityName: c.universityName,
+      campuses: c.campuses,
+      hasRegionalCampus: c.hasRegionalCampus,
+      durationWeeks: c.durationWeeks,
+      field: c.field,
+      priority: c.priority,
+      accreditation: c.accreditation,
+      occupations: linked.map(({ occupation, linkType }) => ({
+        code: occupation.code,
+        slug: occupation.slug,
+        title: occupation.title,
+        priority: occupation.priority,
+        linkType,
+      })),
+    }
+  })
+
+  const universities = ALL_UNIVERSITIES.map((u) => ({ slug: u.slug, name: u.name })).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )
+  const cities = ALL_CITIES.map((c) => ({ slug: c.slug, label: `${c.name}, ${c.state}` })).sort((a, b) =>
+    a.label.localeCompare(b.label),
+  )
+
   const lastChecked = getLatestDateAccessed(COURSE_DIRECTORY_SOURCES)
+  const accreditedCount = ALL_COURSES.filter((c) => Boolean(c.accreditation)).length
 
   return (
     <>
-      <PageHeader
-        eyebrow={<T en="Courses · Skilled migration" bn="কোর্স · স্কিল্ড মাইগ্রেশন" />}
-        title={<T en="Courses & possible visa pathways" bn="কোর্স ও সম্ভাব্য ভিসা পথ" />}
-        intro={
-          <T
-            en={
-              <>
-                {ALL_COURSES.length} key study fields linked to their ANZSCO occupations
-                <InlineRef index={2} label="ABS ANZSCO" />, Home Affairs skilled occupation lists
-                <InlineRef index={1} label="Home Affairs Skilled Occupation List" />, legislative instruments
-                <InlineRef index={3} />, and skills assessing authorities.
-              </>
-            }
-            bn={
-              <>
-                {ALL_COURSES.length}টি প্রধান অধ্যয়নের ক্ষেত্র — ANZSCO কোড
-                <InlineRef index={2} label="ABS ANZSCO" />, Home Affairs স্কিল্ড তালিকা
-                <InlineRef index={1} label="Home Affairs Skilled Occupation List" />, আইনি নির্দেশিকা
-                <InlineRef index={3} /> ও স্কিলস অ্যাসেসিং অথরিটিসহ।
-              </>
-            }
-          />
-        }
-      />
+      <div className="bg-background">
+        <PageHeader
+          align="center"
+          eyebrow={<T en="CRICOS courses · All 42 universities" bn="CRICOS কোর্স · সব ৪২টি বিশ্ববিদ্যালয়" />}
+          title={<T en="Real university courses. Official pathways." bn="অফিশিয়াল বিশ্ববিদ্যালয় কোর্স ও ভিসা পথ।" />}
+          intro={
+            <T
+              en={
+                <>
+                  {ALL_COURSES.length.toLocaleString()} active CRICOS-registered university courses
+                  <InlineRef index={1} label="data.gov.au CRICOS Dataset" /> ({accreditedCount} confirmed on official
+                  ACS/AASW accredited lists
+                  <InlineRef index={4} />) mapped to Australia’s {ALL_OCCUPATIONS.length} skilled occupations
+                  <InlineRef index={3} label="Home Affairs Skilled Occupation List" />.
+                </>
+              }
+              bn={
+                <>
+                  অস্ট্রেলিয়ার ৪২টি বিশ্ববিদ্যালয়ে {ALL_COURSES.length}টি সক্রিয় CRICOS-নিবন্ধিত কোর্স
+                  <InlineRef index={1} label="data.gov.au CRICOS Dataset" /> ({accreditedCount}টি অফিশিয়াল ACS/AASW
+                  স্বীকৃত তালিকায় নিশ্চিতকৃত
+                  <InlineRef index={4} />), {ALL_OCCUPATIONS.length}টি দক্ষ পেশার সাথে সংযুক্ত।
+                </>
+              }
+            />
+          }
+        />
 
-      <Container className="pb-10">
-        <VisaNotice lastChecked={lastChecked} />
-      </Container>
+        <Container className="flex flex-col gap-6 pb-12">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs">
+            <Link
+              href="/occupations"
+              className="inline-flex items-center gap-1 rounded-full bg-accent px-4 py-1.5 font-medium text-accent-foreground transition-opacity hover:opacity-90"
+            >
+              <T
+                en={`Browse all ${ALL_OCCUPATIONS.length} skilled occupations`}
+                bn={`সব ${ALL_OCCUPATIONS.length}টি দক্ষ পেশা দেখুন`}
+              />
+              <ChevronRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/fields"
+              className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface px-4 py-1.5 font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
+            >
+              <T
+                en={`Browse by ${ALL_STUDY_FIELDS.length} study fields`}
+                bn={`${ALL_STUDY_FIELDS.length}টি ক্ষেত্র অনুযায়ী দেখুন`}
+              />
+              <ChevronRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
 
-      <Container>
-        <CourseDirectory />
-      </Container>
+          <CourseOccupationDisclaimer lastChecked={lastChecked} />
+        </Container>
+      </div>
 
-      <Section
-        eyebrow={<T en="Legislation" bn="আইনি ভিত্তি" />}
-        title={<T en="How occupation lists map to visas" bn="কোন তালিকা কোন ভিসার জন্য প্রযোজ্য" />}
-        intro={
-          <T
-            en="Each skilled list is legally defined by a legislative instrument on the Federal Register of Legislation."
-            bn="প্রতিটি স্কিল্ড অকুপেশন লিস্ট ফেডারেল রেজিস্টার অব লেজিসলেশনের নির্দিষ্ট আইনি নির্দেশিকা দ্বারা নির্ধারিত।"
-          />
-        }
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b">
-                <th scope="col" className="eyebrow py-3 pr-4 font-normal">
-                  <T en="Visa" bn="ভিসা" />
-                </th>
-                <th scope="col" className="eyebrow py-3 pr-4 font-normal">
-                  <T en="Required list" bn="প্রয়োজনীয় তালিকা" />
-                </th>
-                <th scope="col" className="eyebrow py-3 pr-4 font-normal">
-                  <T en="Instrument" bn="আইনি দলিল" />
-                </th>
-                <th scope="col" className="eyebrow py-3 font-normal">
-                  <T en="Notes" bn="নোট" />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {VISA_MAPPING_ROWS.map((row) => (
-                <tr key={row.subclass} className="border-b align-top">
-                  <td className="py-3.5 pr-4 font-medium whitespace-nowrap">{row.subclass}</td>
-                  <td className="py-3.5 pr-4 font-mono text-xs">{row.lists}</td>
-                  <td className="py-3.5 pr-4 font-mono text-xs whitespace-nowrap">
-                    {row.instrument}
-                    <InlineRef index={row.refIndex} label={row.instrument} />
-                  </td>
-                  <td className="py-3.5 text-muted-foreground">
-                    <T en={row.noteEn} bn={row.noteBn} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+      <BandSection tone="tinted" animate={false}>
+        <CourseDirectory
+          courses={cardItems}
+          totalMatches={filtered.length}
+          totalCourses={ALL_COURSES.length}
+          totalPages={totalPages}
+          filters={{ ...filters, page: safePage }}
+          universities={universities}
+          cities={cities}
+        />
+      </BandSection>
 
       <SourceList sources={COURSE_DIRECTORY_SOURCES} />
     </>

@@ -15,7 +15,7 @@ export type SourcedRecord = {
   sources: NonEmptySources
 }
 
-export const DATE_ACCESSED = '2026-12-09' as const
+export const DATE_ACCESSED = '2026-12-11' as const
 
 export function hasOfficialSources(record: { sources?: readonly OfficialSource[] }): boolean {
   return Array.isArray(record.sources) && record.sources.length > 0
@@ -78,6 +78,34 @@ export const SOURCE_CRICOS_HOME: OfficialSource = {
   title: 'CRICOS — Commonwealth Register of Institutions and Courses for Overseas Students',
   url: 'https://cricos.education.gov.au/Institution/InstitutionSearch.aspx',
   publisher: 'Department of Education (CRICOS)',
+  dateAccessed: DATE_ACCESSED,
+}
+
+export const SOURCE_CRICOS_DATASET: OfficialSource = {
+  title: 'CRICOS — Commonwealth Register of Institutions and Courses for Overseas Students Dataset (data.gov.au)',
+  url: 'https://data.gov.au/data/dataset/cricos',
+  publisher: 'Department of Education (CRICOS)',
+  dateAccessed: DATE_ACCESSED,
+}
+
+export const SOURCE_ACS_ACCREDITED: OfficialSource = {
+  title: 'ACS — Official List of Accredited ICT Courses in Australia',
+  url: 'https://www.acs.org.au/cpd-education/accredited-courses.html',
+  publisher: 'Australian Computer Society (ACS)',
+  dateAccessed: DATE_ACCESSED,
+}
+
+export const SOURCE_AASW_ACCREDITED: OfficialSource = {
+  title: 'AASW — Accredited Social Work Courses in Australia',
+  url: 'https://www.aasw.asn.au/education-employment/higher-education-providers/accredited-courses/',
+  publisher: 'Australian Association of Social Workers (AASW)',
+  dateAccessed: DATE_ACCESSED,
+}
+
+export const SOURCE_AHPRA: OfficialSource = {
+  title: 'Ahpra — Australian Health Practitioner Regulation Agency (Approved Programs & National Registration)',
+  url: 'https://www.ahpra.gov.au/',
+  publisher: 'Australian Health Practitioner Regulation Agency (Ahpra)',
   dateAccessed: DATE_ACCESSED,
 }
 
@@ -357,6 +385,15 @@ export function cricosProviderSource(name: string, code: string): OfficialSource
   return {
     title: `CRICOS Provider Details — ${name} (${code})`,
     url: `https://cricos.education.gov.au/Institution/InstitutionDetails.aspx?ProviderCode=${code}`,
+    publisher: 'Department of Education (CRICOS)',
+    dateAccessed: DATE_ACCESSED,
+  }
+}
+
+export function cricosCourseSource(name: string, courseCode: string): OfficialSource {
+  return {
+    title: `CRICOS Course Record — ${name} (${courseCode})`,
+    url: `https://cricos.education.gov.au/Course/CourseDetails.aspx?CourseCode=${courseCode}`,
     publisher: 'Department of Education (CRICOS)',
     dateAccessed: DATE_ACCESSED,
   }

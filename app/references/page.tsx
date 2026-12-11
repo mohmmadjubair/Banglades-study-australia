@@ -5,6 +5,8 @@ import { SOURCE_HA_VISA_500, groupSourcesByPublisher } from '@/lib/sources'
 import { collectUniversitySources } from '@/lib/universities'
 import { collectCitySources } from '@/lib/cities'
 import { collectCourseSources } from '@/lib/courses'
+import { collectOccupationSources } from '@/lib/occupations'
+import { collectAssessingAuthoritySources } from '@/lib/assessing-authorities'
 import { PageHeader, Section } from '@/components/ui'
 
 export const metadata: Metadata = {
@@ -17,6 +19,8 @@ export default function ReferencesPage() {
   const allSources = [
     ...collectUniversitySources(),
     ...collectCitySources(),
+    ...collectOccupationSources(),
+    ...collectAssessingAuthoritySources(),
     ...collectCourseSources(),
     SOURCE_HA_VISA_500,
   ]

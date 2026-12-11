@@ -1,0 +1,136 @@
+{
+  "generatedAt": "2026-12-11T08:54:23.043Z",
+  "totals": {
+    "occupations": 714,
+    "occupationsWithCourses": 186,
+    "occupationsWithoutCourses": 528,
+    "assessingAuthorities": 39,
+    "activeUniCricosCoursesScanned": 11142,
+    "linkedCourses": 4917,
+    "unlinkedActiveCricosCourses": 6225,
+    "accreditedCourses": 344,
+    "acsAccreditedCourses": 283,
+    "aaswAccreditedCourses": 61,
+    "totalCourseOccupationLinks": 12331
+  },
+  "perList": {
+    "MLTSSL": 216,
+    "STSOL": 216,
+    "ROL": 243,
+    "CSOL": 458
+  },
+  "perField": {
+    "health-and-nursing": {
+      "occupations": 111,
+      "occupationsWithCourses": 41,
+      "occupationsWithoutCourses": 70,
+      "courses": 676,
+      "accreditedCourses": 0,
+      "links": 1438
+    },
+    "hospitality-and-tourism": {
+      "occupations": 43,
+      "occupationsWithCourses": 5,
+      "occupationsWithoutCourses": 38,
+      "courses": 41,
+      "accreditedCourses": 0,
+      "links": 123
+    },
+    "accounting-and-finance": {
+      "occupations": 75,
+      "occupationsWithCourses": 19,
+      "occupationsWithoutCourses": 56,
+      "courses": 683,
+      "accreditedCourses": 0,
+      "links": 1919
+    },
+    "creative-arts-and-media": {
+      "occupations": 69,
+      "occupationsWithCourses": 10,
+      "occupationsWithoutCourses": 59,
+      "courses": 266,
+      "accreditedCourses": 0,
+      "links": 508
+    },
+    "engineering": {
+      "occupations": 35,
+      "occupationsWithCourses": 20,
+      "occupationsWithoutCourses": 15,
+      "courses": 564,
+      "accreditedCourses": 0,
+      "links": 1344
+    },
+    "transport-and-maritime": {
+      "occupations": 14,
+      "occupationsWithCourses": 4,
+      "occupationsWithoutCourses": 10,
+      "courses": 24,
+      "accreditedCourses": 0,
+      "links": 38
+    },
+    "agriculture-and-environment": {
+      "occupations": 62,
+      "occupationsWithCourses": 11,
+      "occupationsWithoutCourses": 51,
+      "courses": 233,
+      "accreditedCourses": 0,
+      "links": 899
+    },
+    "trades-and-technical": {
+      "occupations": 126,
+      "occupationsWithCourses": 0,
+      "occupationsWithoutCourses": 126,
+      "courses": 0,
+      "accreditedCourses": 0,
+      "links": 0
+    },
+    "ict": {
+      "occupations": 47,
+      "occupationsWithCourses": 20,
+      "occupationsWithoutCourses": 27,
+      "courses": 822,
+      "accreditedCourses": 283,
+      "links": 3181
+    },
+    "social-work-and-community": {
+      "occupations": 38,
+      "occupationsWithCourses": 18,
+      "occupationsWithoutCourses": 20,
+      "courses": 351,
+      "accreditedCourses": 61,
+      "links": 560
+    },
+    "architecture-and-construction": {
+      "occupations": 18,
+      "occupationsWithCourses": 11,
+      "occupationsWithoutCourses": 7,
+      "courses": 225,
+      "accreditedCourses": 0,
+      "links": 436
+    },
+    "education": {
+      "occupations": 30,
+      "occupationsWithCourses": 7,
+      "occupationsWithoutCourses": 23,
+      "courses": 372,
+      "accreditedCourses": 0,
+      "links": 539
+    },
+    "law": {
+      "occupations": 15,
+      "occupationsWithCourses": 2,
+      "occupationsWithoutCourses": 13,
+      "courses": 386,
+      "accreditedCourses": 0,
+      "links": 940
+    },
+    "science": {
+      "occupations": 31,
+      "occupationsWithCourses": 18,
+      "occupationsWithoutCourses": 13,
+      "courses": 274,
+      "accreditedCourses": 0,
+      "links": 406
+    }
+  }
+}

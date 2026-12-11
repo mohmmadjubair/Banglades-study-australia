@@ -10,7 +10,11 @@ const OPTIONS: { value: Lang; label: string }[] = [
 export function LangToggle() {
   const lang = useLang()
   return (
-    <div role="group" aria-label="Language" className="flex rounded-full border p-0.5 text-xs font-medium">
+    <div
+      role="group"
+      aria-label="Language"
+      className="inline-flex items-center rounded-full border border-border-subtle bg-surface p-0.5 text-[12px] font-medium"
+    >
       {OPTIONS.map((option) => {
         const on = lang === option.value
         return (
@@ -20,8 +24,10 @@ export function LangToggle() {
             aria-pressed={on}
             lang={option.value}
             onClick={() => setLang(option.value)}
-            className={`min-h-8 rounded-full px-3 transition-colors ${
-              on ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
+            className={`min-h-7 rounded-full px-2.5 transition-colors ${
+              on
+                ? 'bg-accent text-accent-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {option.label}

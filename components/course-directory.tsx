@@ -1,219 +1,436 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import Link from 'next/link'
-import { ArrowRight, Search } from 'lucide-react'
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { Award, ChevronLeft, ChevronRight, MapPin, Search, X } from 'lucide-react'
 import { T, useLang } from '@/lib/i18n'
+import { ALL_STUDY_FIELDS, getStudyFieldLabel, type StudyFieldSlug } from '@/lib/fields'
 import {
-  ALL_COURSES,
+  COURSE_LEVELS,
   PRIORITY_INFO,
-  SKILLED_LISTS,
-  STUDY_FIELDS,
-  STUDY_FIELD_LABELS,
-  VISA_SUBCLASSES,
-  getCourseAuthorities,
-  getCourseLists,
-  getCoursePriority,
-  getCourseVisaPathways,
-  type SkilledList,
-  type StudyField,
-  type VisaSubclass,
+  formatDuration,
+  type CourseCampus,
+  type MigrationPriority,
 } from '@/lib/courses'
-import { ASSESSING_AUTHORITY_SOURCES } from '@/lib/sources'
-import { Segmented } from '@/components/segmented'
+import { CardLink } from '@/components/card'
+import { FilterChips, type ChipOption } from '@/components/filter-chips'
 
-const fieldClass =
-  'min-h-11 w-full appearance-none border-0 border-b bg-transparent px-0 text-sm text-foreground focus:border-accent focus:outline-none focus-visible:outline-none'
+export type CourseCardOccupation = {
+  code: string
+  slug: string
+  title: string
+  priority: MigrationPriority
+  linkType: 'Accredited pathway' | 'Likely pathway'
+}
 
-type ListFilter = 'all' | SkilledList
+export type CourseCardItem = {
+  slug: string
+  cricosCode: string
+  name: string
+  level: string
+  universitySlug: string
+  universityName: string
+  campuses: readonly CourseCampus[]
+  hasRegionalCampus: boolean
+  durationWeeks: number
+  field: StudyFieldSlug
+  priority: MigrationPriority
+  accreditation: string | null
+  occupations: readonly CourseCardOccupation[]
+}
 
-export function CourseDirectory() {
+export type CourseFilterState = {
+  q: string
+  field: string
+  level: string
+  university: string
+  city: string
+  priority: string
+  accreditation: string
+  page: number
+}
+
+const PRIORITY_ORDER: readonly MigrationPriority[] = ['High', 'Medium', 'Low']
+
+export function CourseDirectory({
+  courses,
+  totalMatches,
+  totalCourses,
+  totalPages,
+  filters,
+  universities,
+  cities,
+}: {
+  courses: readonly CourseCardItem[]
+  totalMatches: number
+  totalCourses: number
+  totalPages: number
+  filters: CourseFilterState
+  universities: readonly { slug: string; name: string }[]
+  cities: readonly { slug: string; label: string }[]
+}) {
   const lang = useLang()
-  const [query, setQuery] = useState('')
-  const [studyField, setStudyField] = useState<'' | StudyField>('')
-  const [visa, setVisa] = useState<'' | VisaSubclass>('')
-  const [listFilter, setListFilter] = useState<ListFilter>('all')
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [searchInput, setSearchInput] = useState(filters.q)
 
-  const listOptions: { value: ListFilter; label: string }[] = [
-    { value: 'all', label: lang === 'bn' ? 'সব তালিকা' : 'All lists' },
-    ...SKILLED_LISTS.map((l) => ({ value: l, label: l })),
+  function navigateWith(patch: Partial<CourseFilterState>) {
+    const next: CourseFilterState = {
+      ...filters,
+      ...patch,
+      page: patch.page ?? 1,
+    }
+    const params = new URLSearchParams()
+    if (next.q.trim()) params.set('q', next.q.trim())
+    if (next.field) params.set('field', next.field)
+    if (next.level) params.set('level', next.level)
+    if (next.university) params.set('university', next.university)
+    if (next.city) params.set('city', next.city)
+    if (next.priority) params.set('priority', next.priority)
+    if (next.accreditation) params.set('accreditation', next.accreditation)
+    if (next.page > 1) params.set('page', String(next.page))
+    const qs = params.toString()
+    startTransition(() => {
+      router.replace(qs ? `/courses?${qs}` : '/courses', { scroll: false })
+    })
+  }
+
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    navigateWith({ q: searchInput })
+  }
+
+  function resetAll() {
+    setSearchInput('')
+    navigateWith({
+      q: '',
+      field: '',
+      level: '',
+      university: '',
+      city: '',
+      priority: '',
+      accreditation: '',
+      page: 1,
+    })
+  }
+
+  const priorityOptions: ChipOption<string>[] = [
+    { value: '', label: lang === 'bn' ? 'সব পাথওয়ে' : 'All pathways' },
+    ...PRIORITY_ORDER.map((p) => ({
+      value: p,
+      label: lang === 'bn' ? PRIORITY_INFO[p].labelBn : PRIORITY_INFO[p].labelEn,
+      title: lang === 'bn' ? PRIORITY_INFO[p].reasonBn : PRIORITY_INFO[p].reasonEn,
+    })),
   ]
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return ALL_COURSES.filter((course) => {
-      const lists = getCourseLists(course)
-      const pathways = getCourseVisaPathways(course)
-      if (studyField && course.studyField !== studyField) return false
-      if (listFilter !== 'all' && !lists.includes(listFilter)) return false
-      if (visa && !pathways.some((p) => p.subclass === visa)) return false
-      if (q) {
-        const occText = course.occupations.map((o) => `${o.anzscoCode} ${o.title}`).join(' ')
-        const hay = `${course.titleEn} ${course.titleBn} ${course.studyField} ${course.typicalDegreesEn} ${occText}`.toLowerCase()
-        if (!hay.includes(q)) return false
-      }
-      return true
-    })
-  }, [query, studyField, visa, listFilter])
+  const accredOptions: ChipOption<string>[] = [
+    { value: '', label: lang === 'bn' ? 'সব কোর্স' : 'All courses' },
+    { value: 'accredited', label: lang === 'bn' ? 'শুধু স্বীকৃত (ACS / AASW)' : 'Confirmed accredited only (ACS / AASW)' },
+  ]
+
+  const fieldOptions: ChipOption<string>[] = [
+    { value: '', label: lang === 'bn' ? 'সব ক্ষেত্র' : 'All fields' },
+    ...ALL_STUDY_FIELDS.filter((f) => f.slug !== 'trades-and-technical').map((f) => ({
+      value: f.slug,
+      label: lang === 'bn' ? f.bn : f.en,
+    })),
+  ]
+
+  const hasFilters = Boolean(
+    filters.q ||
+      filters.field ||
+      filters.level ||
+      filters.university ||
+      filters.city ||
+      filters.priority ||
+      filters.accreditation,
+  )
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr_1fr]">
-        <label className="flex flex-col gap-1">
-          <span className="eyebrow">
-            <T en="Search" bn="খুঁজুন" />
-          </span>
-          <span className="relative">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-0 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={lang === 'bn' ? 'কোর্স, পেশা বা ANZSCO কোড' : 'Course, occupation or ANZSCO code'}
-              className={`${fieldClass} pl-6 placeholder:text-muted-foreground`}
-            />
-          </span>
-        </label>
+      <div className="card-surface flex flex-col gap-6 rounded-[24px] p-5 sm:p-7">
+        <form onSubmit={handleSearchSubmit} className="grid gap-4 md:grid-cols-[1fr_auto]">
+          <label className="flex flex-col gap-2">
+            <span className="eyebrow">
+              <T en="Search CRICOS university courses" bn="CRICOS বিশ্ববিদ্যালয় কোর্স খুঁজুন" />
+            </span>
+            <span className="relative flex items-center">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 size-4 text-muted-foreground"
+              />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={
+                  lang === 'bn'
+                    ? 'কোর্সের নাম, CRICOS কোড, বিশ্ববিদ্যালয় বা পেশা (যেমন Nursing, 002153M, Software)'
+                    : 'Course name, CRICOS code, university, or occupation (e.g. Nursing, Software, 002153M)'
+                }
+                className="min-h-11 w-full rounded-full border border-border-subtle bg-surface pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:bg-background focus:outline-none"
+              />
+            </span>
+          </label>
+          <div className="flex items-end">
+            <button
+              type="submit"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent px-6 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 md:w-auto"
+            >
+              <T en="Search" bn="খুঁজুন" />
+            </button>
+          </div>
+        </form>
 
-        <label className="flex flex-col gap-1">
-          <span className="eyebrow">
-            <T en="Study field" bn="অধ্যয়নের ক্ষেত্র" />
-          </span>
-          <select
-            value={studyField}
-            onChange={(e) => setStudyField(e.target.value as '' | StudyField)}
-            className={fieldClass}
-          >
-            <option value="">{lang === 'bn' ? 'সব ক্ষেত্র' : 'All study fields'}</option>
-            {STUDY_FIELDS.map((f) => (
-              <option key={f} value={f}>
-                {lang === 'bn' ? STUDY_FIELD_LABELS[f].bn : STUDY_FIELD_LABELS[f].en}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="eyebrow">
+              <T en="Course level" bn="কোর্স লেভেল" />
+            </span>
+            <select
+              value={filters.level}
+              onChange={(e) => navigateWith({ level: e.target.value })}
+              className="min-h-10 rounded-full border border-border-subtle bg-surface px-4 text-sm text-foreground focus:border-accent focus:bg-background focus:outline-none"
+            >
+              <option value="">{lang === 'bn' ? 'সব লেভেল' : 'All levels'}</option>
+              {COURSE_LEVELS.map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  {lvl}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label className="flex flex-col gap-1">
-          <span className="eyebrow">
-            <T en="Visa subclass" bn="ভিসা সাবক্লাস" />
-          </span>
-          <select value={visa} onChange={(e) => setVisa(e.target.value as '' | VisaSubclass)} className={fieldClass}>
-            <option value="">{lang === 'bn' ? 'সব ভিসা সাবক্লাস' : 'All visa subclasses'}</option>
-            {VISA_SUBCLASSES.map((v) => (
-              <option key={v} value={v}>
-                {lang === 'bn' ? `সাবক্লাস ${v}` : `Subclass ${v}`}
+          <label className="flex flex-col gap-1.5">
+            <span className="eyebrow">
+              <T en="University" bn="বিশ্ববিদ্যালয়" />
+            </span>
+            <select
+              value={filters.university}
+              onChange={(e) => navigateWith({ university: e.target.value })}
+              className="min-h-10 rounded-full border border-border-subtle bg-surface px-4 text-sm text-foreground focus:border-accent focus:bg-background focus:outline-none"
+            >
+              <option value="">
+                {lang === 'bn'
+                  ? `সব বিশ্ববিদ্যালয় (${universities.length})`
+                  : `All universities (${universities.length})`}
               </option>
-            ))}
-          </select>
-        </label>
+              {universities.map((u) => (
+                <option key={u.slug} value={u.slug}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="eyebrow">
+              <T en="City / State" bn="শহর / রাজ্য" />
+            </span>
+            <select
+              value={filters.city}
+              onChange={(e) => navigateWith({ city: e.target.value })}
+              className="min-h-10 rounded-full border border-border-subtle bg-surface px-4 text-sm text-foreground focus:border-accent focus:bg-background focus:outline-none"
+            >
+              <option value="">
+                {lang === 'bn' ? `সব শহর (${cities.length})` : `All cities (${cities.length})`}
+              </option>
+              {cities.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <FilterChips
+          label={<T en="Pathway priority" bn="পাথওয়ে অগ্রাধিকার" />}
+          options={priorityOptions}
+          value={filters.priority}
+          onChange={(v) => navigateWith({ priority: v })}
+        />
+
+        <FilterChips
+          label={<T en="Accreditation" bn="অ্যাক্রেডিটেশন" />}
+          options={accredOptions}
+          value={filters.accreditation}
+          onChange={(v) => navigateWith({ accreditation: v })}
+        />
+
+        <FilterChips
+          label={<T en="Study field" bn="অধ্যয়নের ক্ষেত্র" />}
+          options={fieldOptions}
+          value={filters.field}
+          onChange={(v) => navigateWith({ field: v })}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4 text-sm">
+          <p className="text-muted-foreground">
+            {isPending ? (
+              <T en="Updating results..." bn="ফলাফল আপডেট হচ্ছে..." />
+            ) : (
+              <T
+                en={`Showing ${courses.length} of ${totalMatches.toLocaleString()} matching CRICOS courses (${totalCourses.toLocaleString()} total verified)`}
+                bn={`মোট ${totalCourses}টির মধ্যে ${totalMatches}টি CRICOS কোর্স মিলেছে (${courses.length}টি দেখানো হচ্ছে)`}
+              />
+            )}
+          </p>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-medium text-accent transition-colors hover:bg-surface"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+              <T en="Reset filters" bn="ফিল্টার মুছুন" />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span id="skilled-list-filter" className="eyebrow">
-          <T en="Skilled occupation list" bn="স্কিল্ড অকুপেশন লিস্ট" />
-        </span>
-        <Segmented
-          labelledBy="skilled-list-filter"
-          options={listOptions}
-          value={listFilter}
-          onChange={setListFilter}
-        />
-      </div>
-
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        <T
-          en={`Showing ${results.length} of ${ALL_COURSES.length} study fields. Priority: High = MLTSSL, Medium = STSOL/ROL only, Low = CSOL only.`}
-          bn={`${ALL_COURSES.length}টি অধ্যয়নের ক্ষেত্রের মধ্যে ${results.length}টি দেখানো হচ্ছে। অগ্রাধিকার: উচ্চ = MLTSSL, মাঝারি = শুধু STSOL/ROL, নিম্ন = শুধু CSOL।`}
-        />
-      </p>
-
-      {results.length === 0 ? (
-        <p className="border-t py-10 text-muted-foreground">
+      {courses.length === 0 ? (
+        <div className="card-surface rounded-[22px] p-10 text-center text-sm text-muted-foreground">
           <T
-            en="No courses match those filters — try widening the skilled list, visa subclass, or study field."
-            bn="এই ফিল্টারে কোনো কোর্স পাওয়া যায়নি — তালিকা, ভিসা বা অধ্যয়নের ক্ষেত্র পরিবর্তন করে দেখুন।"
+            en="No verified CRICOS courses match these filters. Try clearing one filter or browsing all skilled occupations."
+            bn="এই ফিল্টারে কোনো যাচাইকৃত CRICOS কোর্স পাওয়া যায়নি। ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।"
           />
-        </p>
+        </div>
       ) : (
-        <ul className="flex flex-col">
-          {results.map((course) => {
-            const priority = getCoursePriority(course)
-            const pInfo = PRIORITY_INFO[priority]
-            const lists = getCourseLists(course)
-            const pathways = getCourseVisaPathways(course)
-            const authorities = getCourseAuthorities(course)
-
-            return (
-              <li key={course.slug} className="border-b first:border-t">
-                <Link
+        <>
+          <div className={`grid gap-5 md:grid-cols-2 transition-opacity ${isPending ? 'opacity-60' : 'opacity-100'}`}>
+            {courses.map((course) => {
+              const pInfo = PRIORITY_INFO[course.priority]
+              const fieldLabel = getStudyFieldLabel(course.field)
+              return (
+                <CardLink
+                  key={course.slug}
                   href={`/courses/${course.slug}`}
-                  className="group grid gap-4 py-6 md:grid-cols-[15rem_1fr_auto] md:items-start md:gap-8"
+                  className="flex h-full flex-col justify-between gap-4"
                 >
-                  <div className="flex flex-col gap-2">
-                    <h2 className="font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
-                      <T en={course.titleEn} bn={course.titleBn} />
-                    </h2>
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className={`inline-flex w-fit rounded-full border px-2.5 py-0.5 text-xs font-medium ${pInfo.badgeClass}`}>
-                        <T en={pInfo.labelEn} bn={pInfo.labelBn} />
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="eyebrow">
+                        {course.level} · CRICOS {course.cricosCode}
                       </span>
-                      <span className="inline-flex w-fit rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
-                        <T en={STUDY_FIELD_LABELS[course.studyField].en} bn={STUDY_FIELD_LABELS[course.studyField].bn} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {course.accreditation && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-accent">
+                            <Award className="size-3" aria-hidden="true" />
+                            {course.accreditation}
+                          </span>
+                        )}
+                        <span
+                          title={lang === 'bn' ? pInfo.reasonBn : pInfo.reasonEn}
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${pInfo.badgeClass}`}
+                        >
+                          <T en={pInfo.labelEn} bn={pInfo.labelBn} />
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent">
+                      {course.name}
+                    </h3>
+
+                    <p className="text-sm font-medium text-foreground">{course.universityName}</p>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="size-3.5" aria-hidden="true" />
+                        {course.campuses
+                          .slice(0, 2)
+                          .map((c) => `${c.city}, ${c.state}`)
+                          .join(' · ')}
+                        {course.campuses.length > 2 ? ` +${course.campuses.length - 2}` : ''}
                       </span>
+                      <span>·</span>
+                      <span>{formatDuration(course.durationWeeks, lang)}</span>
+                      <span>·</span>
+                      <span>
+                        <T en={fieldLabel.en} bn={fieldLabel.bn} />
+                      </span>
+                      {course.hasRegionalCampus && (
+                        <>
+                          <span>·</span>
+                          <span className="font-medium text-accent">
+                            <T en="Regional campus" bn="রিজিওনাল ক্যাম্পাস" />
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {course.occupations.slice(0, 4).map((occ) => {
+                        const op = PRIORITY_INFO[occ.priority]
+                        return (
+                          <span
+                            key={occ.code}
+                            title={lang === 'bn' ? op.reasonBn : op.reasonEn}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-2.5 py-0.5 text-[11px] text-foreground"
+                          >
+                            <span className="font-mono text-muted-foreground">{occ.code}</span>
+                            <span className="truncate max-w-[180px]">{occ.title}</span>
+                          </span>
+                        )
+                      })}
+                      {course.occupations.length > 4 && (
+                        <span className="self-center px-1 text-[11px] text-muted-foreground">
+                          +{course.occupations.length - 4}
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex min-w-0 flex-col gap-3 text-sm">
-                    <p className="text-pretty leading-relaxed text-muted-foreground">
-                      <T en={course.summaryEn} bn={course.summaryBn} />
-                    </p>
-                    <dl className="grid gap-y-1.5 text-xs sm:grid-cols-[7.5rem_1fr] sm:gap-x-4">
-                      <dt className="text-muted-foreground">
-                        <T en="ANZSCO" bn="ANZSCO" />
-                      </dt>
-                      <dd className="text-foreground">
-                        {course.occupations.map((o) => `${o.title} (${o.anzscoCode})`).join(' · ')}
-                      </dd>
-
-                      <dt className="text-muted-foreground">
-                        <T en="Skilled lists" bn="তালিকা" />
-                      </dt>
-                      <dd className="flex flex-wrap gap-1.5">
-                        {lists.map((l) => (
-                          <span key={l} className="rounded border px-1.5 py-0.5 font-mono text-[0.7rem]">
-                            {l}
-                          </span>
-                        ))}
-                      </dd>
-
-                      <dt className="text-muted-foreground">
-                        <T en="Possible visas" bn="সম্ভাব্য ভিসা" />
-                      </dt>
-                      <dd className="font-mono text-muted-foreground">
-                        {pathways.map((p) => p.subclass).join(' · ')}
-                      </dd>
-
-                      <dt className="text-muted-foreground">
-                        <T en="Assessed by" bn="অ্যাসেসিং অথরিটি" />
-                      </dt>
-                      <dd className="text-muted-foreground">
-                        {authorities.map((a) => ASSESSING_AUTHORITY_SOURCES[a].publisher).join(' / ')}
-                      </dd>
-                    </dl>
+                  <div className="flex items-center justify-between gap-2 border-t border-border-subtle pt-3.5 text-xs">
+                    <span className="text-muted-foreground">
+                      <T
+                        en={`${course.occupations.length} linked ${course.occupations.length === 1 ? 'occupation' : 'occupations'}`}
+                        bn={`${course.occupations.length}টি সংযুক্ত পেশা`}
+                      />
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 font-medium text-accent">
+                      <T en="Course details" bn="বিস্তারিত দেখুন" />
+                      <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
                   </div>
+                </CardLink>
+              )
+            })}
+          </div>
 
-                  <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-                    <T en="Pathways" bn="বিস্তারিত" />
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+          {totalPages > 1 && (
+            <nav
+              aria-label="Pagination"
+              className="flex items-center justify-between gap-4 border-t border-border-subtle pt-6 text-sm"
+            >
+              <button
+                type="button"
+                disabled={filters.page <= 1 || isPending}
+                onClick={() => navigateWith({ page: Math.max(1, filters.page - 1) })}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border-subtle bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+                <T en="Previous" bn="পূর্ববর্তী" />
+              </button>
+              <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                <T
+                  en={`Page ${filters.page} of ${totalPages}`}
+                  bn={`পৃষ্ঠা ${filters.page} / ${totalPages}`}
+                />
+              </span>
+              <button
+                type="button"
+                disabled={filters.page >= totalPages || isPending}
+                onClick={() => navigateWith({ page: Math.min(totalPages, filters.page + 1) })}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border-subtle bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <T en="Next" bn="পরবর্তী" />
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </nav>
+          )}
+        </>
       )}
     </div>
   )
